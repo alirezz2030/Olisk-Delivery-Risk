@@ -1,0 +1,3 @@
+failure_stage,late_orders,share_of_late_orders_pct,late_gmv,avg_days_late,avg_handling_days,avg_transit_days,avg_promised_days,avg_review_score
+Handed off on time; carrier leg late,4717,72.22,779236.35,10.92,3.02,31.56,23.66,2.27
+Seller missed handoff deadline,1814,27.78,371281.14,9.85,13.87,18.3,22.32,2.27

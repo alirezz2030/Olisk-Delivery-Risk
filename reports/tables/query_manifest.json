@@ -1,0 +1,172 @@
+{
+  "generated_at_utc": "2026-12-26T13:56:36+00:00",
+  "database": "data/olist.duckdb",
+  "sql_file": "sql/03_business_queries.sql",
+  "query_count": 8,
+  "queries": [
+    {
+      "name": "q1_marketplace_baseline",
+      "csv": "reports/tables/q1_marketplace_baseline.csv",
+      "rows": 1,
+      "columns": [
+        "orders_in_raw",
+        "delivered_status_orders",
+        "delivered_orders_analyzed",
+        "first_purchase_date",
+        "last_purchase_date",
+        "last_delivery_date",
+        "delivered_gmv",
+        "late_orders",
+        "late_rate_pct",
+        "late_orders_timestamp_rule",
+        "late_rate_timestamp_pct",
+        "late_gmv",
+        "late_gmv_share_pct",
+        "avg_delivery_days",
+        "avg_promised_days",
+        "late_avg_delivery_days",
+        "late_avg_promised_days",
+        "avg_days_late",
+        "median_days_late",
+        "p90_days_late",
+        "late_avg_review_score",
+        "on_time_avg_review_score",
+        "late_orders_with_leg_data",
+        "late_orders_seller_missed_handoff",
+        "seller_missed_handoff_share_pct",
+        "invalid_carrier_leg_orders"
+      ]
+    },
+    {
+      "name": "q2_monthly_delivery_risk",
+      "csv": "reports/tables/q2_monthly_delivery_risk.csv",
+      "rows": 20,
+      "columns": [
+        "purchase_month",
+        "orders",
+        "late_orders",
+        "late_rate_pct",
+        "gmv",
+        "late_gmv",
+        "late_gmv_share_pct",
+        "avg_days_late",
+        "late_avg_handling_days",
+        "late_avg_transit_days",
+        "late_seller_missed_handoff_pct",
+        "late_avg_review_score"
+      ]
+    },
+    {
+      "name": "q3_route_priority_ranking",
+      "csv": "reports/tables/q3_route_priority_ranking.csv",
+      "rows": 70,
+      "columns": [
+        "priority_rank",
+        "seller_state",
+        "customer_state",
+        "route",
+        "orders",
+        "late_orders",
+        "late_rate_pct",
+        "baseline_late_rate_pct",
+        "late_rate_gap_pp",
+        "gmv",
+        "late_gmv",
+        "late_gmv_share_pct",
+        "expected_late_gmv_at_baseline",
+        "excess_late_gmv",
+        "excess_late_orders",
+        "seller_missed_handoff_share_pct",
+        "carrier_leg_share_pct",
+        "avg_days_late",
+        "late_avg_handling_days",
+        "late_avg_transit_days",
+        "late_avg_promised_days",
+        "late_avg_review_score"
+      ]
+    },
+    {
+      "name": "q4_failure_stage",
+      "csv": "reports/tables/q4_failure_stage.csv",
+      "rows": 2,
+      "columns": [
+        "failure_stage",
+        "late_orders",
+        "share_of_late_orders_pct",
+        "late_gmv",
+        "avg_days_late",
+        "avg_handling_days",
+        "avg_transit_days",
+        "avg_promised_days",
+        "avg_review_score"
+      ]
+    },
+    {
+      "name": "q5_destination_state_risk",
+      "csv": "reports/tables/q5_destination_state_risk.csv",
+      "rows": 27,
+      "columns": [
+        "customer_state",
+        "orders",
+        "late_orders",
+        "late_rate_pct",
+        "gmv",
+        "late_gmv",
+        "late_gmv_share_pct",
+        "avg_handling_days",
+        "avg_transit_days",
+        "avg_promised_days",
+        "avg_days_late",
+        "late_avg_review_score"
+      ]
+    },
+    {
+      "name": "q6_review_impact",
+      "csv": "reports/tables/q6_review_impact.csv",
+      "rows": 2,
+      "columns": [
+        "delivery_status",
+        "reviewed_orders",
+        "avg_review_score",
+        "pct_1_or_2_star",
+        "pct_1_star",
+        "pct_1_to_3_star",
+        "pct_5_star"
+      ]
+    },
+    {
+      "name": "q7_pilot_opportunity",
+      "csv": "reports/tables/q7_pilot_opportunity.csv",
+      "rows": 10,
+      "columns": [
+        "priority_rank",
+        "route",
+        "seller_state",
+        "customer_state",
+        "orders",
+        "late_orders",
+        "late_rate_pct",
+        "late_gmv",
+        "excess_late_gmv",
+        "excess_late_orders",
+        "cumulative_excess_late_gmv",
+        "cumulative_excess_late_orders",
+        "cumulative_share_of_total_late_gmv_pct"
+      ]
+    },
+    {
+      "name": "q8_route_monthly_drilldown",
+      "csv": "reports/tables/q8_route_monthly_drilldown.csv",
+      "rows": 160,
+      "columns": [
+        "route",
+        "purchase_month",
+        "orders",
+        "late_orders",
+        "late_rate_pct",
+        "late_gmv",
+        "avg_days_late"
+      ]
+    }
+  ]
+}

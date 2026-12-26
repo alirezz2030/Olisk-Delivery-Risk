@@ -1,0 +1,28 @@
+check_name,expected,actual,passed
+analytics delivered orders,96470,96470,True
+analytics late orders,6534,6534,True
+delivered orders missing a route,0,0,True
+delivered orders without a review score,<= 1.000%,0.67%,True
+duplicate order_id in delivered_orders,0,0,True
+handoff flag set on an invalid carrier leg,0,0,True
+invalid carrier-leg orders share,<= 1.000%,0.196%,True
+invalid review scores (outside 1-5),0,0,True
+item GMV vs payment value difference,<= 0.100%,0.018%,True
+late flag disagrees with dates,0,0,True
+negative delivery or promised days,0,0,True
+raw.customers row count,99441,99441,True
+raw.geolocation row count,1000163,1000163,True
+raw.order_items row count,112650,112650,True
+raw.order_payments row count,103886,103886,True
+raw.order_reviews row count,99224,99224,True
+raw.orders row count,99441,99441,True
+raw.product_category_translation row count,71,71,True
+raw.products row count,32951,32951,True
+raw.sellers row count,3095,3095,True
+route_performance GMV difference,0.00,0.00,True
+route_performance late GMV difference,0.00,0.00,True
+route_performance late orders vs delivered_orders,6534,6534,True
+route_performance order count vs delivered_orders,96470,96470,True
+sales date coverage is 2016-09-15 to 2018-08-29,2016-09-15..2018-08-29,2016-09-15..2018-08-29,True
+timestamp-rule late orders (sensitivity),7826,7826,True
+zero or negative GMV orders,0,0,True

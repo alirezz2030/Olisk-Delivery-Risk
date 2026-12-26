@@ -1,0 +1,15 @@
+# Python / environment
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+explore.duckdb
+*.duckdb.wal
+
+# Raw data is large and reproducible via scripts/download_data.py.
+# The files currently in data/raw/ are kept locally for immediate runs.
+data/raw/*.csv
+!data/raw/.gitkeep
+
+# DuckDB database is rebuilt by scripts/build_database.py
+data/olist.duckdb
