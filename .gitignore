@@ -3,6 +3,7 @@
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.idea/
 explore.duckdb
 *.duckdb.wal
 

@@ -7,7 +7,7 @@ Steps:
   3. run_queries.py      run 03_business_queries.sql -> reports/tables/*.csv
   4. validate_database.py run 04_validation_checks.sql (fails on any failed check)
   5. build_notebook.py   regenerate the notebook from its source template
-  6. run_notebook.py     execute the notebook and refresh the chart
+  6. run_notebook.py     execute the notebook and refresh the charts
 
 Usage:
     python scripts/run_pipeline.py
