@@ -67,7 +67,7 @@ def main() -> int:
         sys.path.insert(0, str(ROOT / "scripts"))
         import download_data  # noqa: PLC0415
 
-        rc = download_data.main()
+        rc = download_data.main([])
         if rc != 0:
             return rc
 

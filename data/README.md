@@ -3,7 +3,8 @@
 ## Source
 
 - **Dataset:** [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) on Kaggle (`olistbr/brazilian-ecommerce`).
-- **Download mirror used by `scripts/download_data.py`:** [bulutttt/olist-raw-data](https://huggingface.co/datasets/bulutttt/olist-raw-data), which serves the nine canonical CSVs byte-for-byte (verified by size and SHA-256).
+- **Primary download route:** the official Kaggle CLI — `kaggle datasets download olistbr/brazilian-ecommerce` — used by `scripts/download_data.py` when credentials are available. Configure Kaggle credentials with either token route: (1) export `KAGGLE_API_TOKEN` with an API token created in Kaggle account settings (API → Create New Token), or (2) use the legacy API key via `KAGGLE_USERNAME` + `KAGGLE_KEY` environment variables or `~/.kaggle/kaggle.json`; interactive `kaggle auth login` also works. See [kaggle.com/docs/api](https://www.kaggle.com/docs/api). The `kaggle` package is in `requirements.txt`.
+- **Fallback route:** [bulutttt/olist-raw-data](https://huggingface.co/datasets/bulutttt/olist-raw-data) on Hugging Face, which serves the nine canonical CSVs byte-for-byte. `scripts/download_data.py` falls back to it automatically if the Kaggle CLI is missing, unauthenticated, fails, or produces files that fail verification. Use `--source kaggle` or `--source mirror` to force one route.
 - **Attribution / license:** data is published by Olist. Kaggle lists the dataset under **CC BY-NC-SA 4.0**; review the source page before commercial use or redistribution. Raw files are kept untracked in Git and fetched on demand.
 - **Coverage:** orders purchased 2016-09-15 through 2018-08-29; delivered orders in the analysis through 2018-10-17. Currency: nominal Brazilian real (BRL, R$).
 
@@ -22,7 +23,7 @@
 | `product_category_name_translation.csv` | 71 | One row per category | Portuguese → English category name | `a81f0d1f…6278` |
 | **Total** | **1,550,922** | | | |
 
-Full SHA-256 values are embedded in `scripts/download_data.py` and are re-verified on every download.
+Canonical byte sizes and full SHA-256 values are embedded in `scripts/download_data.py` and are re-verified on every download, whether the files come from the Kaggle CLI or the mirror.
 
 ## Reference
 
@@ -58,4 +59,5 @@ Key data-quality observations handled in `sql/01_create_schema.sql`:
 | `q6_review_impact.csv` | 2 | Review score distribution for late vs on-time orders |
 | `q7_pilot_opportunity.csv` | 10 | Top-10 route pilot sizing with cumulative excess late GMV and orders |
 | `q8_route_monthly_drilldown.csv` | 160 | Monthly trend for the eight routes with the largest late GMV |
+| `q7_pilot_bootstrap.csv` | 1 | 95% order-level bootstrap interval for the 10-route pilot excess late GMV/orders, produced by `scripts/bootstrap_pilot.py` |
 | `validation_checks.csv` | 27 | Automated data-quality/reconciliation checks produced by `scripts/validate_database.py` |

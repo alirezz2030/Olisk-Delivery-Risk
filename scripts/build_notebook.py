@@ -94,7 +94,7 @@ ax.set_xlabel(
 
 fig.text(
     0.045, 0.955,
-    "SP → RJ is the biggest addressable delivery-risk lane",
+    "SP → RJ has the largest in-sample route excess",
     fontsize=25, fontweight="bold", color=INK, ha="left", va="top",
 )
 fig.text(
@@ -103,12 +103,14 @@ fig.text(
     fontsize=12, color=MUTED, ha="left", va="top",
 )
 
+boot = bootstrap.iloc[0]
 cum_gmv_k = q7["cumulative_excess_late_gmv"].iloc[-1] / 1000
 cum_share = q7["cumulative_share_of_total_late_gmv_pct"].iloc[-1]
 fig.text(
     0.963, 0.942,
-    f"10-route pilot case\nR${cum_gmv_k:,.1f}k excess late GMV\n{cum_share:.1f}% of all late GMV",
-    ha="right", va="top", fontsize=10.5, color=INK, fontweight="bold", linespacing=1.35,
+    f"10-route upper bound\nR${cum_gmv_k:,.1f}k in-sample excess\n"
+    f"95% CI R${boot['ci95_low_excess_late_gmv'] / 1000:,.1f}k–R${boot['ci95_high_excess_late_gmv'] / 1000:,.1f}k",
+    ha="right", va="top", fontsize=10.2, color=INK, fontweight="bold", linespacing=1.35,
     bbox=dict(boxstyle="round,pad=0.62", facecolor="#F1ECE2", edgecolor="#D9D2C4", linewidth=0.8),
 )
 
@@ -122,9 +124,9 @@ cax.set_title("Late-delivery rate", fontsize=9, color=INK, loc="left", pad=5, fo
 
 fig.text(
     0.045, 0.035,
-    "Late = delivered after the promised calendar date. Late GMV = item price + freight (BRL). "
-    "Source: Olist Brazilian E-Commerce, 96,470 delivered orders, purchases Sep 2016–Aug 2018.",
-    fontsize=7.2, color=MUTED, ha="left", va="bottom",
+    "Excess late GMV = route late GMV − (route GMV × 6.77% baseline). Top 10 routes picked on the same data, so the 10-route total is an upper bound.\n"
+    "95% CI = 10,000 order-level bootstrap resamples conditional on these routes. Source: Olist Brazilian E-Commerce, 96,470 delivered orders, Sep 2016–Aug 2018.",
+    fontsize=7.2, color=MUTED, ha="left", va="bottom", linespacing=1.4,
 )
 fig.text(
     0.045, 0.015,
@@ -221,7 +223,7 @@ for i in x[is_shock]:
     )
 
 handles = [
-    Patch(facecolor=WARN, label="Shock month (Nov/Dec 2017, Feb/Mar 2018)"),
+    Patch(facecolor=WARN, label="Shock month (selected post hoc: Nov/Dec 2017, Feb/Mar 2018)"),
     Patch(facecolor="#9DBDB8", label="Other month"),
     Line2D([0], [0], color=INK, marker="o", linewidth=2.4, markersize=4.2, label="Late rate (right axis)"),
 ]
@@ -232,19 +234,19 @@ feb_mar_share = feb_mar["late_gmv"].sum() / q1.iloc[0]["late_gmv"] * 100
 peak_month = months.sort_values("late_rate_pct", ascending=False).iloc[0]
 fig.text(
     0.045, 0.955,
-    "Late GMV spikes in Nov 2017 and Feb–Mar 2018",
+    "Late GMV spikes in Nov 2017 and Feb–Mar 2018 (descriptive)",
     fontsize=24, fontweight="bold", color=INK, ha="left", va="top",
 )
 fig.text(
     0.045, 0.90,
     f"Feb–Mar 2018 produced R${feb_mar['late_gmv'].sum() / 1000:,.1f}k = {feb_mar_share:.1f}% of all late GMV  ·  "
-    f"{peak_month['purchase_month']} peaked at {peak_month['late_rate_pct']:.1f}% late",
+    f"{peak_month['purchase_month']} peaked at {peak_month['late_rate_pct']:.1f}% late  ·  shock months chosen post hoc",
     fontsize=11.5, color=MUTED, ha="left", va="top",
 )
 fig.text(
     0.045, 0.03,
-    "Late = delivered after the promised calendar date. Late GMV = item price + freight (BRL). "
-    "Source: Olist Brazilian E-Commerce, 96,470 delivered orders, purchases Jan 2017–Aug 2018 (20 full months).",
+    "Descriptive comparison; shock months were selected post hoc. Late = delivered after the promised calendar date. "
+    "Late GMV = item price + freight (BRL). Source: Olist, 96,470 delivered orders, Jan 2017–Aug 2018.",
     fontsize=7.4, color=MUTED, ha="left", va="bottom",
 )
 
@@ -539,32 +541,37 @@ handles = [
 ]
 ax.legend(handles=handles, loc="center right", frameon=False, fontsize=9, bbox_to_anchor=(0.99, 0.52))
 
+boot = bootstrap.iloc[0]
 total_excess = pilot["excess_late_gmv"].sum()
 total_excess_orders = pilot["excess_late_orders"].sum()
 final_share = pilot["cumulative_share_of_total_late_gmv_pct"].iloc[-1]
 first_share = pilot["excess_late_gmv"].iloc[0] / total_excess * 100
+ci_low = boot["ci95_low_excess_late_gmv"]
+ci_high = boot["ci95_high_excess_late_gmv"]
 fig.text(
     0.045, 0.955,
-    f"Ten routes carry R${total_excess / 1000:,.1f}k of addressable late GMV",
+    f"Ten routes carry at most R${total_excess / 1000:,.1f}k of excess late GMV",
     fontsize=24, fontweight="bold", color=INK, ha="left", va="top",
 )
 fig.text(
     0.045, 0.90,
-    f"That is {final_share:.1f}% of all late GMV and roughly {total_excess_orders:,.0f} excess late orders  ·  "
-    f"SP → RJ alone is {first_share:.0f}% of the pilot's excess",
+    f"In-sample upper bound selected as the worst routes  ·  95% bootstrap interval R${ci_low / 1000:,.1f}k–R${ci_high / 1000:,.1f}k  ·  "
+    f"{final_share:.1f}% of all late GMV",
     fontsize=11.5, color=MUTED, ha="left", va="top",
 )
 fig.text(
     0.963, 0.945,
-    f"10-route pilot\nR${total_excess / 1000:,.1f}k excess late GMV\n{total_excess_orders:,.0f} excess late orders",
-    ha="right", va="top", fontsize=10.2, color=INK, fontweight="bold", linespacing=1.35,
+    f"10-route pilot upper bound\nR${total_excess / 1000:,.1f}k excess late GMV\n"
+    f"95% CI R${ci_low / 1000:,.1f}k–R${ci_high / 1000:,.1f}k",
+    ha="right", va="top", fontsize=9.6, color=INK, fontweight="bold", linespacing=1.35,
     bbox=dict(boxstyle="round,pad=0.62", facecolor="#F1ECE2", edgecolor="#D9D2C4", linewidth=0.8),
 )
 fig.text(
     0.045, 0.03,
-    "Excess late GMV = route late GMV − (route GMV × 6.77% marketplace baseline). Pilot = the 10 routes with the highest excess late GMV "
-    "among routes with ≥100 delivered orders. Source: Olist Brazilian E-Commerce, 96,470 delivered orders.",
-    fontsize=7.4, color=MUTED, ha="left", va="bottom",
+    "Excess late GMV = route late GMV − (route GMV × 6.77% marketplace baseline). Pilot = the 10 routes with the highest in-sample excess among routes with ≥100 delivered orders;\n"
+    "because routes were selected as the worst on the same data, the total is an upper bound. 95% CI = 10,000 order-level bootstrap resamples conditional on these routes. "
+    "Source: Olist Brazilian E-Commerce, 96,470 delivered orders.",
+    fontsize=7.1, color=MUTED, ha="left", va="bottom", linespacing=1.4,
 )
 
 chart_path = FIGURES / "pilot_opportunity.png"
@@ -597,7 +604,7 @@ def build() -> nbf.NotebookNode:
     **Dataset:** Olist Brazilian E-Commerce Public Dataset · 1.55M rows across 9 tables · 96,470 delivered orders (purchases Sep 2016 – Aug 2018)  
     **Stack:** DuckDB SQL layer → exported SQL outputs → this notebook (pandas + matplotlib)
 
-    > **Bottom line:** 6.77% of delivered orders arrive after the promised date, putting **R$1.15M of GMV at risk**. The risk is route-specific: **SP → RJ** carries **R$95.6k of late GMV above the marketplace baseline** (R$180.7k late GMV in total). A 10-route pilot addresses **R$202.9k of excess late GMV** — 17.6% of all late GMV. The evidence points first to carrier-leg performance, with seller handoff compliance a secondary issue concentrated on SP → SP, PR → SP and MG → SP.
+    > **Bottom line:** 6.77% of delivered orders arrive after the promised date, putting **R$1.15M of GMV at risk**. The risk is route-specific: **SP → RJ** carries **R$95.6k of late GMV above the marketplace baseline** (R$180.7k late GMV in total). A 10-route pilot has **at most R$202.9k of excess late GMV** (95% bootstrap interval **R$176.8k–R$232.0k**) — 17.6% of all late GMV — an upper bound because the routes were selected as the worst. The evidence points first to carrier-leg performance, with seller handoff compliance a secondary issue concentrated on SP → SP, PR → SP and MG → SP.
     """))
 
     # --------------------------------------------------------- 1. question
@@ -615,12 +622,13 @@ def build() -> nbf.NotebookNode:
     | **GMV at risk** | Sum of item price + freight on late orders (BRL). This is marketplace transaction value, not Olist net revenue or profit. |
     | **Marketplace baseline** | Late rate across all 96,470 delivered orders: **6.77%**. |
     | **Excess late GMV** | Route late GMV − (route GMV × 6.77%). It measures late GMV above what the route would carry at the marketplace baseline, so large but normal lanes do not crowd out true hotspots. |
+    | **Pilot excess upper bound** | Top-10 routes are picked as the worst in the same data used to size them, so their **R$202.9k** total is an optimistic **upper bound** (winner's curse), not an expected saving. The 95% interval is a nonparametric order-level bootstrap resampling orders within each selected route and the marketplace baseline (10,000 replicates, seed 42), conditional on these ten routes. |
     | **Route scope** | Routes with **≥100 delivered orders**: 70 routes covering 94.6% of orders and 91.5% of GMV. |
     | **Seller vs carrier leg** | A late order is a **seller miss** if carrier handoff happened after the latest item `shipping_limit_date`; otherwise the carrier leg ran late. |
 
     **Data hygiene.** Only `delivered` orders with purchase, delivery and estimated dates are analyzed (96,470 of 96,478 delivered orders; 8 lack a delivery timestamp). 189 orders (0.20%) have an invalid carrier timestamp sequence and are kept in rate/value metrics but excluded from leg diagnostics. 646 delivered orders (0.67%) have no review and are excluded from review comparisons.
 
-    Every number in this notebook comes from `reports/tables/*.csv`, exported by `scripts/run_queries.py` from `sql/03_business_queries.sql`.
+    Business query numbers come from `reports/tables/*.csv`, exported by `scripts/run_queries.py` from `sql/03_business_queries.sql`. The pilot bootstrap table (`q7_pilot_bootstrap.csv`) is produced by `scripts/bootstrap_pilot.py` from the same DuckDB analysis view.
     """))
 
     cells.append(code(r"""
@@ -658,6 +666,7 @@ def build() -> nbf.NotebookNode:
     q6 = load_query("q6_review_impact")
     q7 = load_query("q7_pilot_opportunity")
     q8 = load_query("q8_route_monthly_drilldown")
+    bootstrap = load_query("q7_pilot_bootstrap")
     validation = load_query("validation_checks")
 
     INK, MUTED, BG, GRID = "#14213D", "#5C677D", "#FAF7F2", "#DDD8CE"
@@ -716,7 +725,7 @@ def build() -> nbf.NotebookNode:
 
     # --------------------------------------------------------- 3. timing
     cells.append(md(r"""
-    ## 3. When does it happen? Two shock windows dominate
+    ## 3. When does it happen? Two shock windows dominate (descriptive, post hoc)
 
     ### Q2 · Monthly trend
     """))
@@ -787,10 +796,10 @@ def build() -> nbf.NotebookNode:
     """))
 
     cells.append(md(r"""
-    **Findings — timing.**
+    **Findings — timing (descriptive, post hoc).**
 
     - **Feb–Mar 2018** were the worst months: **14.1%** and **19.0%** of orders were late, producing **R$371.9k** of late GMV — **32.3%** of all late GMV in just two of 20 months. **Nov 2017** was the other major shock (12.4% late, R$148.9k).
-    - **SP → RJ** follows the same pattern. Across the 20 full trading months, outside four shock months (Nov-17, Dec-17, Feb-18, Mar-18) its late rate is **5.3%**, below the 6.8% marketplace baseline. Inside those four months it is **35.8%**, and they generate **71.3%** of the lane's late GMV.
+    - **SP → RJ** follows the same pattern. In a **descriptive post-hoc comparison**, outside the four shock months (**picked after inspecting the data**: Nov-17, Dec-17, Feb-18, Mar-18) its late rate is **5.3%**, below the 6.8% marketplace baseline. Inside those four months it is **35.8%**, and they generate **71.3%** of the lane's late GMV. This contrast is descriptive, not an ex-ante forecast.
     - This is consistent with window-specific capacity or carrier disruption, not a permanently slow lane. Carrier-level data is needed to attribute the cause; the operational implication is to plan peak windows separately from the annual average.
     """))
 
@@ -819,7 +828,7 @@ def build() -> nbf.NotebookNode:
     """))
 
     cells.append(md(r"""
-    ### Chart · Where the addressable late GMV sits
+    ### Chart · Where the in-sample route excess sits (upper bound)
     """))
 
     cells.append(code(CHART_CODE))
@@ -827,8 +836,8 @@ def build() -> nbf.NotebookNode:
     cells.append(md(r"""
     **Findings — route hotspots.**
 
-    - **SP → RJ is the #1 addressable lane.** With 8,156 delivered orders, 1,152 arrive late (**14.1%**). That puts **R$180.7k of GMV at risk** — 15.7% of all late GMV — and **R$95.6k above** what the 6.8% baseline would predict. It alone accounts for **47%** of the top-10 excess, and its late orders average **1.86 stars** (below the 2.27 late-order average).
-    - **The top 10 routes are a coherent pilot:** together they carry **R$202.9k of excess late GMV** (17.6% of all late GMV) and about **1,091 excess late orders**. Seven of the ten originate in São Paulo; three terminate in Rio de Janeiro (SP → RJ, SC → RJ, PR → RJ).
+    - **SP → RJ has the largest in-sample route excess.** With 8,156 delivered orders, 1,152 arrive late (**14.1%**). That puts **R$180.7k of GMV at risk** — 15.7% of all late GMV — and **R$95.6k above** what the 6.8% baseline would predict. It alone accounts for **47%** of the top-10 excess, and its late orders average **1.86 stars** (below the 2.27 late-order average).
+    - **The top 10 routes are a coherent pilot — with an upper-bound size.** Together they carry **R$202.9k of in-sample excess late GMV** (95% bootstrap interval **R$176.8k–R$232.0k**; 17.6% of all late GMV) and about **1,091 excess late orders**. Because these ten routes were selected as the worst on the same data, the point total is an upper bound on what the pilot can save, not a forecast. Seven of the ten originate in São Paulo; three terminate in Rio de Janeiro (SP → RJ, SC → RJ, PR → RJ).
     - **SP → SP needs a different label.** It has the largest *absolute* late GMV (R$220.6k, 19.2% of all late GMV) because it has 30,731 orders, but its 4.65% late rate is **below** the 6.77% baseline. Its excess late GMV is **−R$49.6k**, ranking it last (70th) on the addressability metric. It is a volume and seller-handoff issue, not a route defect, so it should not lead the route-priority list.
     - **High-rate, small lanes are watchlist items, not pilots.** SP → AL has the highest late rate among qualifying routes (**23.9%**) but only 255 orders and R$10.8k of late GMV. SP → MA is also elevated (18.9%, 492 orders). Validate them over more months before hard SLAs.
     """))
@@ -968,11 +977,19 @@ def build() -> nbf.NotebookNode:
     ).reset_index(drop=True)
     display(pilot_view)
 
+    boot = bootstrap.iloc[0]
     print(
-        f"10-route total: {brl_short(pilot.excess_late_gmv.sum())} excess late GMV and "
+        f"10-route total: {brl_short(pilot.excess_late_gmv.sum())} in-sample excess late GMV and "
         f"{pilot.excess_late_orders.sum():,.0f} excess late orders = "
         f"{pilot.cumulative_share_of_total_late_gmv_pct.iloc[-1]:.1f}% of all late GMV."
     )
+    print(
+        f"Bootstrap check ({int(boot.bootstrap_replicates):,} resamples, seed {int(boot.bootstrap_seed)}): "
+        f"95% interval for excess late GMV is {brl_short(boot.ci95_low_excess_late_gmv)}–"
+        f"{brl_short(boot.ci95_high_excess_late_gmv)}. Because the ten routes were selected as the worst "
+        "on the same data, the point total is an upper bound (winner's curse), not expected savings."
+    )
+    display(pd.DataFrame([boot]))
     """))
 
     cells.append(md(r"""
@@ -984,8 +1001,8 @@ def build() -> nbf.NotebookNode:
     cells.append(md(r"""
     **Recommendation.**
 
-    1. **Run a 10-route control tower with an explicit baseline target.** The pilot routes carry **R$202.9k of late GMV above the 6.77% marketplace rate**. Bringing each lane to the baseline would remove roughly **1,091 late orders** and **17.6% of all late GMV**. Manage weekly against both late rate and excess late GMV, not GMV alone.
-    2. **Start with SP → RJ as a carrier-performance lane.** 79.3% of its late orders were handed off on time; the lane produced R$95.6k excess late GMV and its late rate reached 29.9%–42.1% in the four shock months after sitting at 5.3% in the other 16 full months. Pre-book linehaul/last-mile capacity for Nov and Q1, set transit-time triggers against the lane's ~27-day average promise, and test service-level credits. Adding carrier ID per order is the first data ask to make this actionable.
+    1. **Run a 10-route control tower with an explicit baseline target.** The pilot routes carry an in-sample **upper bound of R$202.9k of late GMV above the 6.77% marketplace rate** (95% bootstrap interval **R$176.8k–R$232.0k**), roughly **1,091 excess late orders** and **17.6% of all late GMV**. Because the routes were picked as the worst in the same data, treat this as an upper bound on savings, not a forecast; validate with a control group before counting avoided GMV. Manage weekly against both late rate and excess late GMV, not GMV alone.
+    2. **Start with SP → RJ as a carrier-performance lane.** 79.3% of its late orders were handed off on time; the lane produced R$95.6k in-sample excess late GMV. In a **descriptive post-hoc comparison**, its late rate reached 29.9%–42.1% in four shock months selected after inspecting the data (Nov–Dec 2017, Feb–Mar 2018), versus 5.3% in the other 16 full months. Pre-book linehaul/last-mile capacity for Nov and Q1, set transit-time triggers against the lane's ~27-day average promise, and test service-level credits. Adding carrier ID per order is the first data ask to make this actionable.
     3. **Treat SP → SP, PR → SP and MG → SP as seller-handoff lanes.** Their late orders are missed-handoff-heavy (**41.1%, 55.1% and 39.6%**). Deploy daily handoff aging alerts, pickup-slot discipline and seller scorecards. Although they rank low on *excess* GMV because their average rates are near or below baseline, they still account for **R$255.7k** of absolute late GMV.
     4. **Run demand-aware peak readiness and service recovery.** Nov 2017 and Feb–Mar 2018 produced outsized late GMV. Add proactive delay notifications and priority support for orders predicted late; with late reviews at 2.27 stars versus 4.29, protecting the customer relationship is part of the ROI case.
     5. **Pilot, measure, then scale.** Use a matched pre/post or control-lane comparison. Do not “fix” the metric by only padding promised dates — track actual carrier transit, handoff compliance and review scores alongside late rate. Treat small lanes such as PR → ES (109 orders) and SP → AL (255 orders) as validation cases rather than immediate hard-SLA targets.
@@ -1001,20 +1018,22 @@ def build() -> nbf.NotebookNode:
     - **Delivered-order scope.** The baseline conditions on delivered orders. The 2,963 non-delivered orders and 8 delivered orders lacking a delivery timestamp (2,971 raw orders in total) are excluded, so total service failure is understated.
     - **Definition sensitivity.** Late uses calendar dates (6.77%). Counting any timestamp after midnight on the promise date gives 8.11%; the date rule better matches the customer promise, but both are defensible.
     - **Route approximation.** Multi-seller orders are assigned to the seller state with the largest item GMV; 98.7% of delivered orders are single-seller. Orders with invalid carrier timestamp sequences (189, 0.20%) are excluded only from seller-vs-carrier leg metrics.
-    - **Snapshot and threshold.** Data covers purchases Sep 2016–Aug 2018 and deliveries through Oct 2018; relationships should be re-validated on current operations. Routes need ≥100 orders and small lanes can be noisy; no confidence intervals are shown.
+    - **Route selection / winner's curse.** The ten pilot routes were selected as the worst on the same data used to size them, so **R$202.9k is an upper bound**, not an expected saving. The 95% bootstrap interval (**R$176.8k–R$232.0k**) resamples orders within those routes and the marketplace baseline, conditional on the selected routes; it quantifies sampling noise but does not undo selection bias. A held-out period or control lanes would give the lower, out-of-sample estimate. The four "shock months" were likewise chosen after inspecting the data, so month-level comparisons are descriptive.
+    - **Snapshot and threshold.** Data covers purchases Sep 2016–Aug 2018 and deliveries through Oct 2018; relationships should be re-validated on current operations. Routes need ≥100 orders and small lanes can be noisy; only the 10-route pilot excess has a bootstrap interval, and other estimates remain descriptive.
     - **Currency.** All values are nominal BRL (R$), not inflation-adjusted.
 
     **Reproduce the outputs** (from the project root, with the virtual environment active):
 
     ```powershell
-    python scripts/download_data.py      # fetch + checksum the 9 canonical CSVs
+    python scripts/download_data.py      # Kaggle CLI primary + mirror fallback; verify 9 canonical CSVs
     python scripts/build_database.py     # run 01_create_schema.sql + 02_load_data.sql
     python scripts/run_queries.py        # run 03_business_queries.sql -> reports/tables/*.csv
+    python scripts/bootstrap_pilot.py    # 95% interval for 10-route pilot excess
     python scripts/validate_database.py  # run 04_validation_checks.sql (27 checks)
     python scripts/run_notebook.py       # execute this notebook and refresh the charts
     ```
 
-    The SQL layer is in `sql/`; the narrative README, five charts and exported tables are in `README.md` and `reports/`.
+    The SQL layer is in `sql/`; the narrative README, five charts and exported tables are in `README.md` and `reports/`. Companion PostgreSQL project on the same data: [Olist SQL Analysis](https://github.com/alirezz2030/olist-sql-analysis).
     """))
 
     nb["cells"] = cells

@@ -314,10 +314,13 @@ ORDER BY delivery_status;
 
 
 -- -----------------------------------------------------------------------------
--- Q7 | How big is the addressable pilot opportunity?
--- Top 10 routes by excess late GMV. Bring each route to the marketplace
--- baseline rate and the "excess" column is the late GMV / order count avoided.
--- Cumulative columns show the case for a focused 10-route pilot.
+-- Q7 | How big is the in-sample pilot excess (an upper bound)?
+-- Top 10 routes by excess late GMV, selected on the same data used to size
+-- them. The "excess" column is late GMV / orders above the marketplace
+-- baseline; because the routes are picked as the worst, the 10-route total is
+-- an optimistic upper bound. The 95% bootstrap interval is produced by
+-- scripts/bootstrap_pilot.py -> reports/tables/q7_pilot_bootstrap.csv.
+-- Cumulative columns show the in-sample case for a focused 10-route pilot.
 -- -----------------------------------------------------------------------------
 -- @query: q7_pilot_opportunity
 WITH baseline AS (

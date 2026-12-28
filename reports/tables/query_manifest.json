@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-26T13:56:36+00:00",
+  "generated_at_utc": "2026-12-28T22:59:44+00:00",
   "database": "data/olist.duckdb",
   "sql_file": "sql/03_business_queries.sql",
   "query_count": 8,

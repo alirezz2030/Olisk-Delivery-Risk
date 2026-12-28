@@ -1,0 +1,2 @@
+pilot_routes,baseline_late_rate_pct,observed_excess_late_gmv,observed_excess_late_orders,bootstrap_replicates,bootstrap_seed,ci95_low_excess_late_gmv,ci95_high_excess_late_gmv,bootstrap_median_excess_late_gmv,ci95_low_excess_late_orders,ci95_high_excess_late_orders,bootstrap_median_excess_late_orders
+10,6.7731,202929.77,1091.0,10000,42,176832.23,232012.96,202968.25,1002.4,1179.3,1091.8
