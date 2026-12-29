@@ -84,7 +84,9 @@ Query outputs live in [`reports/tables/`](reports/tables/) with [`query_manifest
 
 ## How to run
 
-Requires Python 3.11+ (tested on 3.14.7, DuckDB 2.0.1). From the project root in PowerShell:
+Requires Python 3.11+ (tested on 3.14.7, DuckDB 2.0.1). From the project root:
+
+**PowerShell (Windows):**
 
 ```powershell
 python -m venv .venv
@@ -95,7 +97,21 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts\run_pipeline.py
 ```
 
-Or run the SQL layer step by step:
+**bash (macOS / Linux):**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# One command: verify/download CSVs (Kaggle CLI first, mirror fallback) -> build DB -> export queries
+# -> bootstrap pilot -> validate -> rebuild/execute notebook
+python scripts/run_pipeline.py
+```
+
+Or run the SQL layer step by step.
+
+**PowerShell (Windows):**
 
 ```powershell
 .venv\Scripts\python.exe scripts\download_data.py      # Kaggle CLI primary + mirror fallback; verify 9 CSVs into data/raw/
@@ -104,6 +120,18 @@ Or run the SQL layer step by step:
 .venv\Scripts\python.exe scripts\bootstrap_pilot.py    # 95% bootstrap interval for 10-route excess -> reports/tables/q7_pilot_bootstrap.csv
 .venv\Scripts\python.exe scripts\validate_database.py  # runs 04_validation_checks.sql, exits non-zero on failure
 .venv\Scripts\python.exe scripts\run_notebook.py       # executes the notebook and refreshes reports/figures/
+```
+
+**bash (macOS / Linux):**
+
+```bash
+source .venv/bin/activate
+python scripts/download_data.py      # Kaggle CLI primary + mirror fallback; verify 9 CSVs into data/raw/
+python scripts/build_database.py     # runs 01_create_schema.sql, then 02_load_data.sql
+python scripts/run_queries.py        # runs 03_business_queries.sql -> reports/tables/*.csv
+python scripts/bootstrap_pilot.py    # 95% bootstrap interval for 10-route excess -> reports/tables/q7_pilot_bootstrap.csv
+python scripts/validate_database.py  # runs 04_validation_checks.sql, exits non-zero on failure
+python scripts/run_notebook.py       # executes the notebook and refreshes reports/figures/
 ```
 
 - `scripts/download_data.py` tries the official **Kaggle CLI** first (`kaggle datasets download olistbr/brazilian-ecommerce`) and automatically falls back to the Hugging Face mirror `bulutttt/olist-raw-data` if the CLI is missing, unauthenticated, fails, or produces files that fail verification. Configure Kaggle credentials with either token route: export `KAGGLE_API_TOKEN` with an API token created in Kaggle account settings (API → Create New Token), or use the legacy API key via `KAGGLE_USERNAME` + `KAGGLE_KEY` environment variables or `~/.kaggle/kaggle.json`; interactive `kaggle auth login` also works. See [kaggle.com/docs/api](https://www.kaggle.com/docs/api). Without credentials the mirror fallback works out of the box. Use `--source kaggle` or `--source mirror` to force one route; `scripts/run_pipeline.py --source ...` passes it through.
